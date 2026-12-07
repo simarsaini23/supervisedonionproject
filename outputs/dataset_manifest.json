@@ -1,0 +1,57 @@
+{
+  "classes": [
+    "acceptable",
+    "damaged",
+    "sprouted"
+  ],
+  "split_config": {
+    "acceptable": {
+      "train_val": [
+        "acceptable_01.jpg",
+        "acceptable_03.jpg",
+        "acceptable_04.jpg"
+      ],
+      "test": [
+        "acceptable_02.jpg",
+        "acceptable_05.jpg"
+      ]
+    },
+    "damaged": {
+      "train_val": [
+        "damaged_01.jpg",
+        "damaged_02.jpg"
+      ],
+      "test": [
+        "damaged_03.jpg"
+      ]
+    },
+    "sprouted": {
+      "train_val": [
+        "sprouted_01.jpg",
+        "sprouted_02.jpg",
+        "sprouted_04.jpg"
+      ],
+      "test": [
+        "sprouted_03.jpg",
+        "sprouted_05.jpg"
+      ]
+    }
+  },
+  "counts": {
+    "train": {
+      "acceptable": 60,
+      "damaged": 60,
+      "sprouted": 60
+    },
+    "val": {
+      "acceptable": 15,
+      "damaged": 15,
+      "sprouted": 15
+    },
+    "test": {
+      "acceptable": 12,
+      "damaged": 12,
+      "sprouted": 12
+    }
+  }
+}

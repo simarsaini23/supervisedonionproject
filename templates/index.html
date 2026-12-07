@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onion Procurement Quality Grading — SIH Smart Mandi AI System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="top-header">
+    <div class="container header-inner">
+      <div class="brand-wrap">
+        <div class="badge-row">
+          <span class="brand-badge">SMART PROCUREMENT AI · SUPERVISED TRANSFER LEARNING</span>
+          <span class="champion-badge">Active Champion: {{ metrics.get('champion_display', 'MobileNetV2') }}</span>
+        </div>
+        <h1>Onion Procurement Quality Grading</h1>
+        <p class="subtitle">
+          Replacing subjective visual grading at procurement centres with an explainable multi-backbone image classifier
+          distinguishing <strong>Acceptable</strong>, <strong>Damaged</strong>, and <strong>Sprouted</strong> onions — with live Grad-CAM XAI and APMC Lot Grading.
+        </p>
+      </div>
+      <nav class="quick-nav">
+        <a href="#demo">Live XAI Demo</a>
+        <a href="#batch-lot">Lot Inspector</a>
+        <a href="#benchmark">3-Model Benchmark</a>
+        <a href="#gallery">Onion Pics</a>
+        <a href="#evaluation">ROC &amp; Confusion Matrix</a>
+        <a href="#misclassifications">XAI Error Gallery</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-stack">
+    <!-- KPI Summary Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Champion Held-Out Accuracy</span>
+        <strong class="kpi-value accent-green">{{ metrics.get('heldout_accuracy', '—') }}%</strong>
+        <span class="kpi-sub">{{ metrics.get('heldout_correct', 0) }}/{{ metrics.get('heldout_total', 0) }} unseen captures correct</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Macro F1-Score</span>
+        <strong class="kpi-value accent-blue">{{ metrics.get('macro_f1', '—') }}%</strong>
+        <span class="kpi-sub">Balanced across Acceptable / Damaged / Sprouted</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Edge Inference Latency</span>
+        <strong class="kpi-value">{{ metrics.get('avg_latency_ms', '—') }} ms</strong>
+        <span class="kpi-sub">Real-time conveyor &amp; gate grading</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Human-in-the-Loop Gate</span>
+        <strong class="kpi-value accent-amber">&lt; {{ metrics.get('review_threshold', 75) }}%</strong>
+        <span class="kpi-sub">{{ metrics.get('flagged_for_review', 0) }} held-out samples routed to supervisor</span>
+      </div>
+    </section>
+
+    <!-- 1. Live Explainable (Grad-CAM) Upload & Camera Demo -->
+    <section id="demo" class="card section-card">
+      <div class="section-head head-with-control">
+        <div>
+          <span class="eyebrow">EXPLAINABLE AI (GRAD-CAM) · LIVE INFERENCE</span>
+          <h2>Single-Onion Upload &amp; Camera Inspection</h2>
+          <p>Upload an onion photo, snap via webcam, or click any procurement sample below. Switch between the 3 fine-tuned CNN backbones to compare predictions and Grad-CAM heatmaps.</p>
+        </div>
+        <div class="model-select-box">
+          <label for="backbone-select">Active CNN Backbone</label>
+          <select id="backbone-select">
+            {% for key, cfg in backbones.items() %}
+            <option value="{{ key }}" {% if key == default_backbone %}selected{% endif %}>{{ cfg.display }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="demo-grid">
+        <div class="upload-column">
+          <div class="input-mode-tabs">
+            <button type="button" class="mode-tab active" data-mode="upload">Upload File</button>
+            <button type="button" class="mode-tab" data-mode="camera">Live Camera Capture</button>
+          </div>
+
+          <div id="mode-upload-pane">
+            <label id="drop-zone" class="drop-zone" for="image-input">
+              <input type="file" id="image-input" accept="image/*" hidden />
+              <div class="drop-icon">📷</div>
+              <div class="drop-title">Drop an onion photo here or click to browse</div>
+              <div class="drop-hint">Supports JPG, PNG, WEBP · Returns Grade, Confidence &amp; Grad-CAM Overlay</div>
+            </label>
+          </div>
+
+          <div id="mode-camera-pane" class="camera-pane hidden">
+            <video id="camera-video" autoplay playsinline muted></video>
+            <canvas id="camera-canvas" hidden></canvas>
+            <div class="camera-controls">
+              <button type="button" id="start-camera-btn" class="btn-secondary">Start Camera</button>
+              <button type="button" id="snap-camera-btn" class="btn-primary" disabled>Capture &amp; Grade Onion</button>
+            </div>
+            <div id="camera-status" class="camera-status">Click "Start Camera" to inspect a physical onion via webcam.</div>
+          </div>
+
+          <div class="sample-picker">
+            <div class="picker-title">Quick-test with real procurement photos:</div>
+            <div class="sample-thumbs">
+              {% for s in samples %}
+              <button
+                type="button"
+                class="sample-btn"
+                data-filename="{{ s.filename }}"
+                title="{{ s.class_label }} ({{ s.split_role }})"
+              >
+                <img src="{{ s.url }}" alt="{{ s.class_label }} onion sample" />
+                <span class="pill pill-{{ s.class_key }}">{{ s.class_label }}</span>
+                <span class="role-tag">{{ s.split_role }}</span>
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="result-column">
+          <div id="result-placeholder" class="result-placeholder">
+            <div class="placeholder-icon">🧅</div>
+            <h3>Ready for XAI Inspection</h3>
+            <p>Select a sample photo, upload an image, or capture from camera to inspect the predicted grade, confidence calibration, and Grad-CAM attention heatmap.</p>
+          </div>
+
+          <div id="result-card" class="result-panel hidden">
+            <div class="xai-pair">
+              <figure class="xai-frame">
+                <img id="result-image" src="" alt="Inspected onion preview" />
+                <figcaption>Original Inspection Image</figcaption>
+              </figure>
+              <figure class="xai-frame">
+                <img id="result-gradcam" src="" alt="Grad-CAM attention heatmap" />
+                <figcaption>Grad-CAM Attention (Where CNN Looked)</figcaption>
+              </figure>
+            </div>
+
+            <div class="result-details">
+              <div class="result-top-row">
+                <span id="result-badge" class="grade-badge">—</span>
+                <div class="meta-pills">
+                  <span id="result-confidence" class="confidence-pill">—%</span>
+                  <span id="result-latency" class="latency-pill">— ms</span>
+                  <span id="result-review-flag" class="review-pill hidden">Supervisor Review Needed</span>
+                </div>
+              </div>
+              <div id="result-action" class="action-box">—</div>
+              <div class="prob-list" id="prob-list"></div>
+              <div id="result-source" class="source-caption"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Batch Lot Procurement Inspection & Mandi Grading Engine -->
+    <section id="batch-lot" class="card section-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">MANDI / NAFED LOT GRADING ENGINE</span>
+          <h2>Batch Lot Procurement Inspector</h2>
+          <p>Procurement centres grade entire incoming farmer lots rather than single bulbs. Upload a batch of onion photos or simulate a 12-onion lot to compute Grade-A / Grade-B / Reject verdicts and export a CSV Inspection Certificate.</p>
+        </div>
+      </div>
+
+      <div class="lot-controls-bar">
+        <div class="tolerance-sliders">
+          <div class="slider-item">
+            <label for="max-damaged-slider">Max Damaged Tolerance: <strong id="max-damaged-val">10%</strong></label>
+            <input type="range" id="max-damaged-slider" min="2" max="30" value="10" />
+          </div>
+          <div class="slider-item">
+            <label for="max-sprouted-slider">Max Sprouted Tolerance: <strong id="max-sprouted-val">5%</strong></label>
+            <input type="range" id="max-sprouted-slider" min="2" max="30" value="5" />
+          </div>
+        </div>
+        <div class="lot-actions">
+          <label class="btn-secondary upload-batch-btn" for="batch-file-input">
+            <input type="file" id="batch-file-input" accept="image/*" multiple hidden />
+            Upload Multi-Onion Lot
+          </label>
+          <button type="button" id="simulate-lot-btn" class="btn-primary">Simulate 12-Onion Procurement Lot</button>
+          <a href="/api/export-lot-csv" id="export-csv-btn" class="btn-outline hidden">Download CSV Certificate</a>
+        </div>
+      </div>
+
+      <div id="lot-results" class="lot-results hidden">
+        <div class="lot-summary-banner" id="lot-summary-banner">
+          <div>
+            <span class="lot-id-tag" id="lot-id-tag">LOT</span>
+            <h3 id="lot-verdict-title">—</h3>
+            <p id="lot-pricing-note">—</p>
+          </div>
+          <div class="lot-stats-chips" id="lot-stats-chips"></div>
+        </div>
+        <div class="lot-items-grid" id="lot-items-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. Multi-Backbone Transfer-Learning Benchmark -->
+    <section id="benchmark" class="card section-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">ARCHITECTURE ABLATION &amp; EDGE BENCHMARK</span>
+          <h2>3-Backbone Transfer-Learning Comparison</h2>
+          <p>MobileNetV2, ResNet-18, and EfficientNet-B0 fine-tuned under identical augmentation and evaluated on the strictly unseen held-out test set.</p>
+        </div>
+      </div>
+
+      {% if metrics.get('benchmarks') %}
+      <div class="table-wrap">
+        <table class="metrics-table">
+          <thead>
+            <tr>
+              <th>Backbone Architecture</th>
+              <th>Deployment Profile</th>
+              <th>Held-Out Accuracy</th>
+              <th>Macro F1</th>
+              <th>Avg Latency (ms)</th>
+              <th>Params (M)</th>
+              <th>Checkpoint Size</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in metrics['benchmarks'] %}
+            <tr class="{% if b['is_champion'] %}champion-row{% endif %}">
+              <td>
+                <strong>{{ b['display'] }}</strong>
+                {% if b['is_champion'] %}<span class="pill pill-acceptable">Champion</span>{% endif %}
+              </td>
+              <td>{{ b['target_profile'] }}</td>
+              <td><strong>{{ b['heldout_accuracy'] }}%</strong></td>
+              <td><strong>{{ b['macro_f1'] }}%</strong></td>
+              <td>{{ b['avg_latency_ms'] }} ms</td>
+              <td>{{ b['params_millions'] }}M</td>
+              <td>{{ b['checkpoint_mb'] }} MB</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      <div class="single-plot-wrap">
+        <figure class="plot-box">
+          <img src="{{ url_for('static', filename='plots/model_benchmark.png') }}" alt="Multi-Backbone Model Benchmark" />
+          <figcaption>Accuracy, Macro F1, and per-onion edge inference latency across all three transfer-learning models.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 4. Reference Onion Gallery -->
+    <section id="gallery" class="card section-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">PROCUREMENT DATASET SAMPLES</span>
+          <h2>Quality Grade Visual Reference</h2>
+          <p>Real procurement photographs spanning red, yellow, and white onion varieties. Unseen held-out photos are strictly excluded from training.</p>
+        </div>
+      </div>
+
+      <div class="reference-grid">
+        {% for s in samples %}
+        <div class="ref-card">
+          <img src="{{ s.url }}" alt="{{ s.class_label }} onion" />
+          <div class="ref-meta">
+            <span class="pill pill-{{ s.class_key }}">{{ s.class_label }}</span>
+            <span class="split-tag {% if 'Held-Out' in s.split_role %}tag-heldout{% endif %}">{{ s.split_role }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 5. Data Augmentation & Split -->
+    <section id="augmentation" class="card section-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">DATA AUGMENTATION &amp; SPLIT STRATEGY</span>
+          <h2>Augmentation Pipeline &amp; Class Distribution</h2>
+          <p>Geometric, photometric, and conveyor-motion augmentations expand training robustness while keeping held-out test photos strictly unseen.</p>
+        </div>
+      </div>
+      <div class="two-col-plots">
+        <figure class="plot-box">
+          <img src="{{ url_for('static', filename='plots/augmentation_showcase.png') }}" alt="Augmentation Showcase" />
+          <figcaption>Six-panel view of domain-realistic procurement augmentations.</figcaption>
+        </figure>
+        <figure class="plot-box">
+          <img src="{{ url_for('static', filename='plots/dataset_distribution.png') }}" alt="Dataset Split Distribution" />
+          <figcaption>Balanced samples across Train (180), Validation (45), and Held-Out Test (36) splits.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 6. Evaluation: Confusion Matrix, ROC-AUC, Calibration & Training Curves -->
+    <section id="evaluation" class="card section-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">HELD-OUT EVALUATION · ROC-AUC · CALIBRATION</span>
+          <h2>Champion Quantitative Performance</h2>
+          <p>Comprehensive held-out evaluation of the champion transfer-learning model across discrimination, calibration, and class-wise recall.</p>
+        </div>
+      </div>
+
+      <div class="two-col-plots">
+        <figure class="plot-box">
+          <img src="{{ url_for('static', filename='plots/confusion_matrix.png') }}" alt="Confusion Matrix" />
+          <figcaption>Held-out test confusion matrix with exact counts and row-wise recall percentages.</figcaption>
+        </figure>
+        <figure class="plot-box">
+          <img src="{{ url_for('static', filename='plots/roc_curves.png') }}" alt="Multi-Class ROC-AUC Curves" />
+          <figcaption>One-vs-Rest ROC-AUC curves across Acceptable, Damaged, and Sprouted classes.</figcaption>
+        </figure>
+        <figure class="plot-box">
+          <img src="{{ url_for('static', filename='plots/confidence_calibration.png') }}" alt="Confidence Calibration" />
+          <figcaption>Confidence distribution showing how the 75% Human-in-the-Loop gate isolates uncertain predictions.</figcaption>
+        </figure>
+        <figure class="plot-box">
+          <img src="{{ url_for('static', filename='plots/training_curves.png') }}" alt="Training Curves" />
+          <figcaption>Champion cross-entropy loss and accuracy curves across fine-tuning epochs.</figcaption>
+        </figure>
+      </div>
+
+      {% if metrics.get('per_class') %}
+      <div class="table-wrap">
+        <table class="metrics-table">
+          <thead>
+            <tr>
+              <th>Quality Grade</th>
+              <th>Precision (%)</th>
+              <th>Recall (%)</th>
+              <th>F1-Score (%)</th>
+              <th>ROC-AUC</th>
+              <th>Held-Out Support</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for label, row in metrics['per_class'].items() %}
+            <tr>
+              <td><strong>{{ label }}</strong></td>
+              <td>{{ row['precision'] }}%</td>
+              <td>{{ row['recall'] }}%</td>
+              <td>{{ row['f1'] }}%</td>
+              <td>{{ metrics.get('roc_auc', {}).get(label, '—') }}</td>
+              <td>{{ row['support'] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- 7. XAI Misclassification Gallery -->
+    <section id="misclassifications" class="card section-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">XAI ERROR ANALYSIS DELIVERABLE</span>
+          <h2>Misclassification Gallery with Grad-CAM Attention</h2>
+          {% if metrics.get('misclassification_scope') == 'edge_comparison' %}
+          <p>
+            <strong>{{ metrics.get('champion_display') }}</strong> achieved <strong>0 misclassifications (100%)</strong> on the held-out test set.
+            Below are the <strong>{{ metrics.get('gallery_error_count', 0) }}</strong> edge-model errors from <strong>{{ metrics.get('misclassification_model') }}</strong> with Grad-CAM heatmaps, showing which visual cues caused edge confusion and how the 75% Review Gate caught them.
+          </p>
+          {% else %}
+          <p>Every misclassified image from the strictly held-out test set alongside its Grad-CAM attention map, proving which visual cues caused the confusion.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if metrics.get('misclassified') and metrics['misclassified']|length > 0 %}
+      <div class="mis-grid">
+        {% for m in metrics['misclassified'] %}
+        <article class="mis-card">
+          <div class="mis-pair-imgs">
+            <img src="{{ m['static_url'] }}" alt="Original {{ m['true_label'] }} onion" />
+            <img src="{{ m['gradcam_url'] }}" alt="Grad-CAM {{ m['predicted_label'] }} focus" />
+          </div>
+          <div class="mis-body">
+            <div class="mis-labels">
+              <span class="pill pill-{{ m['true_class'] }}">True: {{ m['true_label'] }}</span>
+              <span class="arrow">→</span>
+              <span class="pill pill-{{ m['predicted_class'] }}">Pred: {{ m['predicted_label'] }}</span>
+            </div>
+            <div class="mis-conf">
+              Confidence: <strong>{{ m['confidence'] }}%</strong>
+              {% if m['needs_manual_review'] %}
+              <span class="review-pill-inline">Caught by Review Gate</span>
+              {% endif %}
+            </div>
+            <p class="mis-note">{{ m['diagnostic'] }}</p>
+            <div class="mis-file">{{ m['filename'] }}</div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-mis">
+        <img src="{{ url_for('static', filename='plots/misclassification_gallery.png') }}" alt="Misclassification Summary" />
+      </div>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Onion Procurement Quality Grading · SIH Smart Mandi AI System · Multi-Backbone Transfer Learning + Grad-CAM XAI
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

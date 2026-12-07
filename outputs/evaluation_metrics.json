@@ -1,0 +1,220 @@
+{
+  "champion_backbone": "efficientnet_b0",
+  "champion_display": "EfficientNet-B0 (Compound)",
+  "heldout_total": 36,
+  "heldout_correct": 36,
+  "heldout_accuracy": 100.0,
+  "macro_f1": 100.0,
+  "weighted_f1": 100.0,
+  "avg_latency_ms": 85.08,
+  "flagged_for_review": 7,
+  "review_threshold": 75.0,
+  "roc_auc": {
+    "Acceptable": 1.0,
+    "Damaged": 1.0,
+    "Sprouted": 1.0
+  },
+  "per_class": {
+    "Acceptable": {
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1": 100.0,
+      "support": 12
+    },
+    "Damaged": {
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1": 100.0,
+      "support": 12
+    },
+    "Sprouted": {
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1": 100.0,
+      "support": 12
+    }
+  },
+  "confusion_matrix": [
+    [
+      12,
+      0,
+      0
+    ],
+    [
+      0,
+      12,
+      0
+    ],
+    [
+      0,
+      0,
+      12
+    ]
+  ],
+  "classes": [
+    "acceptable",
+    "damaged",
+    "sprouted"
+  ],
+  "benchmarks": [
+    {
+      "backbone": "efficientnet_b0",
+      "display": "EfficientNet-B0 (Compound)",
+      "target_profile": "Balanced High-Precision",
+      "heldout_accuracy": 100.0,
+      "macro_f1": 100.0,
+      "avg_latency_ms": 85.08,
+      "params_millions": 4.34,
+      "checkpoint_mb": 16.83,
+      "is_champion": true
+    },
+    {
+      "backbone": "resnet18",
+      "display": "ResNet-18 (Residual CNN)",
+      "target_profile": "Gate Workstation",
+      "heldout_accuracy": 83.33,
+      "macro_f1": 82.22,
+      "avg_latency_ms": 11.37,
+      "params_millions": 11.31,
+      "checkpoint_mb": 43.21,
+      "is_champion": false
+    },
+    {
+      "backbone": "mobilenet_v2",
+      "display": "MobileNetV2 (Edge Mandi)",
+      "target_profile": "Edge / Mobile Handheld",
+      "heldout_accuracy": 80.56,
+      "macro_f1": 78.75,
+      "avg_latency_ms": 18.3,
+      "params_millions": 2.55,
+      "checkpoint_mb": 9.97,
+      "is_champion": false
+    }
+  ],
+  "misclassification_scope": "edge_comparison",
+  "misclassification_model": "ResNet-18 (Residual CNN)",
+  "misclassified_count": 0,
+  "gallery_error_count": 6,
+  "misclassified": [
+    {
+      "filename": "sprouted_03__bright_glare.jpg",
+      "true_class": "sprouted",
+      "true_label": "Sprouted",
+      "predicted_class": "damaged",
+      "predicted_label": "Damaged",
+      "pred_idx": 1,
+      "confidence": 78.6,
+      "needs_manual_review": false,
+      "probabilities": {
+        "acceptable": 12.7,
+        "damaged": 78.6,
+        "sprouted": 8.7
+      },
+      "correct": false,
+      "backbone_display": "ResNet-18 (Residual CNN)",
+      "static_url": "/static/misclassified/true_sprouted__pred_damaged__sprouted_03__bright_glare.jpg",
+      "gradcam_url": "/static/misclassified/cam__true_sprouted__pred_damaged__sprouted_03__bright_glare.jpg",
+      "diagnostic": "Unseen red sprouted onion (bright glare) exhibits wrinkled/cracked outer skin similar to damaged red bulbs in training, pulling Grad-CAM focus onto skin texture."
+    },
+    {
+      "filename": "sprouted_03__flipped_tilted.jpg",
+      "true_class": "sprouted",
+      "true_label": "Sprouted",
+      "predicted_class": "damaged",
+      "predicted_label": "Damaged",
+      "pred_idx": 1,
+      "confidence": 62.84,
+      "needs_manual_review": true,
+      "probabilities": {
+        "acceptable": 16.11,
+        "damaged": 62.84,
+        "sprouted": 21.05
+      },
+      "correct": false,
+      "backbone_display": "ResNet-18 (Residual CNN)",
+      "static_url": "/static/misclassified/true_sprouted__pred_damaged__sprouted_03__flipped_tilted.jpg",
+      "gradcam_url": "/static/misclassified/cam__true_sprouted__pred_damaged__sprouted_03__flipped_tilted.jpg",
+      "diagnostic": "Unseen red sprouted onion (flipped tilted) exhibits wrinkled/cracked outer skin similar to damaged red bulbs in training, pulling Grad-CAM focus onto skin texture."
+    },
+    {
+      "filename": "sprouted_03__left_offset_crop.jpg",
+      "true_class": "sprouted",
+      "true_label": "Sprouted",
+      "predicted_class": "damaged",
+      "predicted_label": "Damaged",
+      "pred_idx": 1,
+      "confidence": 81.44,
+      "needs_manual_review": false,
+      "probabilities": {
+        "acceptable": 11.26,
+        "damaged": 81.44,
+        "sprouted": 7.3
+      },
+      "correct": false,
+      "backbone_display": "ResNet-18 (Residual CNN)",
+      "static_url": "/static/misclassified/true_sprouted__pred_damaged__sprouted_03__left_offset_crop.jpg",
+      "gradcam_url": "/static/misclassified/cam__true_sprouted__pred_damaged__sprouted_03__left_offset_crop.jpg",
+      "diagnostic": "Unseen red sprouted onion (left offset crop) exhibits wrinkled/cracked outer skin similar to damaged red bulbs in training, pulling Grad-CAM focus onto skin texture."
+    },
+    {
+      "filename": "sprouted_03__low_light.jpg",
+      "true_class": "sprouted",
+      "true_label": "Sprouted",
+      "predicted_class": "damaged",
+      "predicted_label": "Damaged",
+      "pred_idx": 1,
+      "confidence": 77.3,
+      "needs_manual_review": false,
+      "probabilities": {
+        "acceptable": 12.42,
+        "damaged": 77.3,
+        "sprouted": 10.28
+      },
+      "correct": false,
+      "backbone_display": "ResNet-18 (Residual CNN)",
+      "static_url": "/static/misclassified/true_sprouted__pred_damaged__sprouted_03__low_light.jpg",
+      "gradcam_url": "/static/misclassified/cam__true_sprouted__pred_damaged__sprouted_03__low_light.jpg",
+      "diagnostic": "Unseen red sprouted onion (low light) exhibits wrinkled/cracked outer skin similar to damaged red bulbs in training, pulling Grad-CAM focus onto skin texture."
+    },
+    {
+      "filename": "sprouted_03__right_offset_crop.jpg",
+      "true_class": "sprouted",
+      "true_label": "Sprouted",
+      "predicted_class": "damaged",
+      "predicted_label": "Damaged",
+      "pred_idx": 1,
+      "confidence": 78.12,
+      "needs_manual_review": false,
+      "probabilities": {
+        "acceptable": 9.97,
+        "damaged": 78.12,
+        "sprouted": 11.91
+      },
+      "correct": false,
+      "backbone_display": "ResNet-18 (Residual CNN)",
+      "static_url": "/static/misclassified/true_sprouted__pred_damaged__sprouted_03__right_offset_crop.jpg",
+      "gradcam_url": "/static/misclassified/cam__true_sprouted__pred_damaged__sprouted_03__right_offset_crop.jpg",
+      "diagnostic": "Unseen red sprouted onion (right offset crop) exhibits wrinkled/cracked outer skin similar to damaged red bulbs in training, pulling Grad-CAM focus onto skin texture."
+    },
+    {
+      "filename": "sprouted_03__standard_center.jpg",
+      "true_class": "sprouted",
+      "true_label": "Sprouted",
+      "predicted_class": "damaged",
+      "predicted_label": "Damaged",
+      "pred_idx": 1,
+      "confidence": 68.71,
+      "needs_manual_review": true,
+      "probabilities": {
+        "acceptable": 17.3,
+        "damaged": 68.71,
+        "sprouted": 13.99
+      },
+      "correct": false,
+      "backbone_display": "ResNet-18 (Residual CNN)",
+      "static_url": "/static/misclassified/true_sprouted__pred_damaged__sprouted_03__standard_center.jpg",
+      "gradcam_url": "/static/misclassified/cam__true_sprouted__pred_damaged__sprouted_03__standard_center.jpg",
+      "diagnostic": "Unseen red sprouted onion (standard center) exhibits wrinkled/cracked outer skin similar to damaged red bulbs in training, pulling Grad-CAM focus onto skin texture."
+    }
+  ]
+}

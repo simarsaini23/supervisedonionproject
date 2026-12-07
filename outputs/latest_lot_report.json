@@ -1,0 +1,133 @@
+{
+  "lot_id": "APMC-052519-FC73",
+  "timestamp": "2026-11-30 05:25:19",
+  "backbone": "efficientnet_b0",
+  "backbone_display": "EfficientNet-B0 (Compound)",
+  "total_bulbs": 12,
+  "manual_review_count": 3,
+  "max_damaged_pct": 10.0,
+  "max_sprouted_pct": 5.0,
+  "counts": {
+    "acceptable": 5,
+    "damaged": 2,
+    "sprouted": 5
+  },
+  "percentages": {
+    "acceptable": 41.7,
+    "damaged": 16.7,
+    "sprouted": 41.7
+  },
+  "verdict": "LOT REJECTED",
+  "verdict_code": "rejected",
+  "pricing_note": "Exceeds APMC/NAFED defect tolerance; high spoilage risk in warehouse storage.",
+  "items": [
+    {
+      "filename": "acceptable_02__standard_center.jpg",
+      "image_url": "/static/uploads/simlot_01_3e9b28.jpg",
+      "predicted_class": "acceptable",
+      "predicted_label": "Acceptable",
+      "confidence": 66.63,
+      "needs_manual_review": true,
+      "latency_ms": 11.63
+    },
+    {
+      "filename": "acceptable_02__bright_glare.jpg",
+      "image_url": "/static/uploads/simlot_02_98954a.jpg",
+      "predicted_class": "acceptable",
+      "predicted_label": "Acceptable",
+      "confidence": 51.51,
+      "needs_manual_review": true,
+      "latency_ms": 9.13
+    },
+    {
+      "filename": "sprouted_03__flipped_tilted.jpg",
+      "image_url": "/static/uploads/simlot_03_b6f738.jpg",
+      "predicted_class": "sprouted",
+      "predicted_label": "Sprouted",
+      "confidence": 83.5,
+      "needs_manual_review": false,
+      "latency_ms": 8.27
+    },
+    {
+      "filename": "damaged_03__tight_zoom_blur.jpg",
+      "image_url": "/static/uploads/simlot_04_a3aa9c.jpg",
+      "predicted_class": "damaged",
+      "predicted_label": "Damaged",
+      "confidence": 92.81,
+      "needs_manual_review": false,
+      "latency_ms": 7.14
+    },
+    {
+      "filename": "damaged_03__right_offset_crop.jpg",
+      "image_url": "/static/uploads/simlot_05_5117b1.jpg",
+      "predicted_class": "damaged",
+      "predicted_label": "Damaged",
+      "confidence": 94.64,
+      "needs_manual_review": false,
+      "latency_ms": 7.49
+    },
+    {
+      "filename": "sprouted_03__low_light.jpg",
+      "image_url": "/static/uploads/simlot_06_c8449a.jpg",
+      "predicted_class": "sprouted",
+      "predicted_label": "Sprouted",
+      "confidence": 87.35,
+      "needs_manual_review": false,
+      "latency_ms": 7.7
+    },
+    {
+      "filename": "acceptable_02__left_offset_crop.jpg",
+      "image_url": "/static/uploads/simlot_07_ff9bbb.jpg",
+      "predicted_class": "acceptable",
+      "predicted_label": "Acceptable",
+      "confidence": 66.32,
+      "needs_manual_review": true,
+      "latency_ms": 6.62
+    },
+    {
+      "filename": "acceptable_05__bright_glare.jpg",
+      "image_url": "/static/uploads/simlot_08_8cceb8.jpg",
+      "predicted_class": "acceptable",
+      "predicted_label": "Acceptable",
+      "confidence": 95.62,
+      "needs_manual_review": false,
+      "latency_ms": 7.63
+    },
+    {
+      "filename": "sprouted_05__low_light.jpg",
+      "image_url": "/static/uploads/simlot_09_c6dd48.jpg",
+      "predicted_class": "sprouted",
+      "predicted_label": "Sprouted",
+      "confidence": 95.83,
+      "needs_manual_review": false,
+      "latency_ms": 6.17
+    },
+    {
+      "filename": "acceptable_05__standard_center.jpg",
+      "image_url": "/static/uploads/simlot_10_8a2e9e.jpg",
+      "predicted_class": "acceptable",
+      "predicted_label": "Acceptable",
+      "confidence": 95.11,
+      "needs_manual_review": false,
+      "latency_ms": 6.21
+    },
+    {
+      "filename": "sprouted_05__bright_glare.jpg",
+      "image_url": "/static/uploads/simlot_11_4b2bc5.jpg",
+      "predicted_class": "sprouted",
+      "predicted_label": "Sprouted",
+      "confidence": 95.66,
+      "needs_manual_review": false,
+      "latency_ms": 6.21
+    },
+    {
+      "filename": "sprouted_05__standard_center.jpg",
+      "image_url": "/static/uploads/simlot_12_a1f219.jpg",
+      "predicted_class": "sprouted",
+      "predicted_label": "Sprouted",
+      "confidence": 91.64,
+      "needs_manual_review": false,
+      "latency_ms": 6.97
+    }
+  ]
+}
